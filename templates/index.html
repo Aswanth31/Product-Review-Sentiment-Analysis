@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReviewSense | Amazon Sentiment Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="/"><span class="brand-mark">R</span> ReviewSense</a>
+    <span class="nav-tag">MACHINE LEARNING PROJECT</span>
+  </nav>
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> AI-POWERED REVIEW ANALYSIS</div>
+      <h1>Understand every<br><span>customer opinion.</span></h1>
+      <p class="hero-copy">Enter a product review and let our machine learning model identify whether the sentiment is positive or negative.</p>
+      <div class="hero-pills"><span>TF-IDF</span><span>Logistic Regression</span><span>Scikit-learn</span></div>
+    </section>
+
+    {% if training_error %}
+    <div class="alert"><strong>Model training issue:</strong> {{ training_error }}. Check that data/reviews.csv contains columns named review and sentiment.</div>
+    {% endif %}
+
+    <section class="workspace">
+      <div class="panel input-panel">
+        <div class="panel-heading">
+          <div><div class="step">01 / INPUT</div><h2>Analyze a review</h2></div>
+          <span class="icon-bubble">✎</span>
+        </div>
+        <label for="review">PRODUCT REVIEW</label>
+        <textarea id="review" maxlength="2000" placeholder="Example: The sound quality is amazing and the battery lasts all day. Definitely worth the price!"></textarea>
+        <div class="textarea-meta"><span>Be specific for a better prediction</span><span id="charCount">0 / 2000</span></div>
+        <button id="analyzeBtn" onclick="analyzeReview()">Analyze sentiment <span>→</span></button>
+        <div id="error" class="error" role="alert"></div>
+        <div class="examples">
+          <span class="examples-label">TRY AN EXAMPLE</span>
+          <button class="example-chip" onclick="setExample('Excellent product. Great quality, fast delivery and totally worth the money.')">Positive review</button>
+          <button class="example-chip" onclick="setExample('Very poor quality. It stopped working after two days and I regret buying it.')">Negative review</button>
+        </div>
+      </div>
+
+      <div class="panel result-panel" id="resultPanel">
+        <div class="panel-heading">
+          <div><div class="step">02 / RESULT</div><h2>Sentiment result</h2></div>
+          <span class="icon-bubble">✦</span>
+        </div>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-art"><span>◎</span></div>
+          <h3>Your result will appear here</h3>
+          <p>Submit a product review to see the model's prediction and confidence score.</p>
+        </div>
+        <div id="resultContent" class="result-content" hidden>
+          <div id="sentimentIcon" class="result-icon">✓</div>
+          <div class="result-caption">PREDICTED SENTIMENT</div>
+          <div id="sentimentLabel" class="sentiment-label">Positive</div>
+          <div class="confidence-row"><span>Model confidence</span><strong id="confidence">0%</strong></div>
+          <div class="bar"><div id="confidenceBar"></div></div>
+          <div class="probabilities">
+            <div><span><i class="dot positive-dot"></i> Positive</span><strong id="positive">0%</strong></div>
+            <div><span><i class="dot negative-dot"></i> Negative</span><strong id="negative">0%</strong></div>
+          </div>
+          <p class="disclaimer">Prediction is based on patterns learned from the included sample dataset. It may not understand sarcasm or context perfectly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-section">
+      <div class="section-title"><div><div class="step">MODEL PERFORMANCE</div><h2>Training overview</h2></div><span class="live-tag">● MODEL TRAINED</span></div>
+      {% if metrics %}
+      <div class="metric-grid">
+        <div class="metric-card"><span>Accuracy</span><strong>{{ metrics.accuracy }}<small>%</small></strong><p>Correct predictions on test data</p></div>
+        <div class="metric-card"><span>Positive F1-score</span><strong>{{ metrics.f1 }}<small>%</small></strong><p>Precision and recall balance</p></div>
+        <div class="metric-card"><span>Total reviews</span><strong>{{ metrics.total }}</strong><p>Cleaned sample dataset</p></div>
+        <div class="metric-card"><span>Test samples</span><strong>{{ metrics.test }}</strong><p>Held-out evaluation data</p></div>
+      </div>
+      {% else %}
+      <p class="muted">Performance metrics will appear after successful model training.</p>
+      {% endif %}
+    </section>
+    <footer><span>ReviewSense</span><span>Built with Python · Flask · Scikit-learn</span></footer>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
